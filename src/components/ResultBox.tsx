@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const ResultBox = ({
   label,
@@ -11,6 +11,11 @@ const ResultBox = ({
   accent: string;
 }) => {
   const [copied, setCopied] = useState(false);
+  const [editableContent, setEditableContent] = useState(content);
+
+  useEffect(() => {
+    setEditableContent(content);
+  }, [content]);
 
   const fallbackCopy = (text: string): void => {
     const textarea = document.createElement("textarea");
@@ -25,7 +30,7 @@ const ResultBox = ({
   const handleCopy = (): void => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
-        .writeText(content)
+        .writeText(editableContent)
         .then(() => setCopied(true))
         .catch(() => fallbackCopy(content));
     } else {
@@ -58,6 +63,7 @@ const ResultBox = ({
             {label}
           </span>
         </div>
+
         <button
           onClick={handleCopy}
           className={`flex items-center gap-1.5 bg-transparent border-none cursor-pointer mono text-sm  tracking-wide transition-colors duration-200
@@ -67,12 +73,19 @@ const ResultBox = ({
           {copied ? "copied!" : "copy"}
         </button>
       </div>
-      <pre
+      {/* <pre
         className={`m-0 mono text-lg leading-relaxed whitespace-pre-wrap break-all max-h-56 overflow-y-auto
         ${isPurple ? "text-indigo-700" : "text-pink-700"}`}
       >
         {content}
-      </pre>
+      </pre> */}
+      <textarea
+        value={editableContent}
+        onChange={(e) => setEditableContent(e.target.value)}
+        className={`w-full m-0 p-0 mono text-lg leading-relaxed whitespace-pre-wrap break-all h-56 max-h-56 bg-transparent border-none outline-none resize-none overflow-y-auto focus:ring-0
+        ${isPurple ? "text-indigo-700" : "text-pink-700"}`}
+        spellCheck="false"
+      />
     </div>
   );
 };
